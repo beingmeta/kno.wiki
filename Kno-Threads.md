@@ -18,3 +18,15 @@ Another high level construct is the `SPAWN` function, which is a version of `EVA
 ````console
 #|kno>|# (def finder (spawn (tree-find 'foo tree))
 ````
+
+## Functions on Thread objects
+
+`(thread? *object*)` returns #t if *object* is a thread.
+`(thread-id *thread*)` returns the operating systems numeric identifier for *thread*. This value is dependent on the underlying operating system. The returned id can be used by `FIND-THREAD` to locate the thread later.
+
+`(thread/exited? *thread*)` returns #t if the computation in *thread* has finished, #f otherwise.
+`(thread/error? *thread*)` returns #t if the *thread* aborted with an error during its execution.
+`(thread/finished? *thread*)` returns #t.
+`(thread/result *thread*)` returns the result eventually returned by *thread* or #f if it is still running. 
+`(thread/finish *thread*)` waits for *thread* to finish and returns its `thread/result`.
+`(thread/join *threads*)` takes a set of threads (a choice) and waits until they have all exited.
