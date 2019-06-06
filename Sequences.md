@@ -1,19 +1,19 @@
 # Sequences
 
-FDscript provides a number of generic "sequence" functions based on
+Kno provides a number of generic "sequence" functions based on
 similar functions in Common Lisp. These functions operate on lists,
 vectors, strings, and packets, uniformly, attempting to reduce the
 cognitive overload of all these extra data types.
   
-Sequences are either lists, vectors, strings or packets. Generic functions on
+Sequences include lists, vectors, strings, packets, and others. Generic functions on
 sequences include:
 
 (elt sequence index)
-
     returns the indexth element of sequence. For strings, this will be a character, for packets, it will be an integer in the range 0-255, and for vectors and lists it could be any object. This procedure **fails** (returns the empty choice) if  sequence has fewer than index elements.
-(reverse sequence)
 
-    returns a sequence of the same type with its elements in reverse order.
+(reverse sequence)
+     returns a sequence of the same type with its elements in reverse order.
+
 (length sequence)
 
     returns the number of elements in sequence
