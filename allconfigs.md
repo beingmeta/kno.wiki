@@ -1,4 +1,4 @@
-# Assorted configuration settings
+```title:Assorted configuration settings```
 
 ## Version info
 
