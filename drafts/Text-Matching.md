@@ -4,7 +4,7 @@
 
 The TX pattern matcher recognizes and extracts structure from arbitrary
 strings. TX is organized around matching patterns (which are LISP objects)
-against strings (which are linear sequences of characters). Since FramerD
+against strings (which are linear sequences of characters). Since Kno
 strings can include any Unicode character, these strings may contain the
 characters of any human language and most machine languages.
 
@@ -13,7 +13,7 @@ pattern `(isalnum+)` matches any sequence of alphanumeric characters, so that:
 
     
     
-    #|fdconsole>|# (tx-match '(isalnum+) "haase")
+    #|kno>|# (tx-match '(isalnum+) "haase")
     #t
     
 
@@ -21,7 +21,7 @@ but:
 
     
     
-    #|fdconsole>|# (tx-match '(isalnum+) "haase@media")
+    #|kno>|# (tx-match '(isalnum+) "haase@media")
     #f
     
 
@@ -30,7 +30,7 @@ letters and numbers in other languages, so
 
     
     
-    #|fdconsole>|# (tx-match '(isalnum+) "häse")
+    #|kno>|# (tx-match '(isalnum+) "häse")
     #t
     
 
@@ -48,7 +48,7 @@ example, the following vector pattern matches the string `"haase@media"`:
 
     
     
-    #|fdconsole>|# (tx-match '#((isalnum+) "@" (isalnum+))  "haase@media")
+    #|kno>|# (tx-match '#((isalnum+) "@" (isalnum+))  "haase@media")
     #t
     
 
@@ -59,13 +59,13 @@ since the first `(isalnum+)` matches `"haase"`, the string `"@"` matches `"@"`
 
 ## Choices can be used as Patterns
 
-Alternatives like this can be described by using FramerD choices to represent
+Alternatives like this can be described by using Kno choices to represent
 different patterns which can be matched. For example, we can extend the
 pattern above to also match `"haase%prep.ai.mit.edu"`:
 
     
     
-    #|fdconsole>|# (tx-match '#((isalnum+) {"@" "%"} (isalnum+))  "haase%prep.ai.mit.edu")
+    #|kno>|# (tx-match '#((isalnum+) {"@" "%"} (isalnum+))  "haase%prep.ai.mit.edu")
     #t
     
 
@@ -74,7 +74,7 @@ recursively included, e.g.
 
     
     
-    #|fdconsole>|# (tx-match '#((isalnum+) {"@" "%" (ispunct)} (isalnum+))  "haase-media")
+    #|kno>|# (tx-match '#((isalnum+) {"@" "%" (ispunct)} (isalnum+))  "haase-media")
     #t
     
 
@@ -95,7 +95,7 @@ make things clearer:
        #((isalnum+) "." (isalnum+) ".edu")
        #((isalnum+) "." (isalnum+) "." (isalnum+) ".edu")
        #((isalnum+) "." (isalnum+) "." (isalnum+) "." (isalnum+) ".edu")})
-    #|fdconsole>|# (tx-match (tx-closure '#(user-name "@" host-name))
+    #|kno>|# (tx-match (tx-closure '#(user-name "@" host-name))
                          "haase@media.mit.edu")
     #t
     
@@ -114,7 +114,7 @@ the match:
 
     
     
-    #|fdconsole>|# (tx-extract '#((isalnum+) "@" (isalnum+))  "haase@media.mit.edu")
+    #|kno>|# (tx-extract '#((isalnum+) "@" (isalnum+))  "haase@media.mit.edu")
     #("haase" "@" "media.mit.edu")
     
 
@@ -123,7 +123,7 @@ structure of their match. This allows something like this:
 
     
     
-    #|fdconsole>|# (tx-extract (txc #(user-name "@" host-name)) "haase@media.mit.edu")
+    #|kno>|# (tx-extract (txc #(user-name "@" host-name)) "haase@media.mit.edu")
     #("haase" "@" "media.mit.edu")
     
 
@@ -132,7 +132,7 @@ where simple substitution would extract the substructure of the hostname
 
     
     
-    #|fdconsole>|# (tx-extract (vector user-name "@" host-name))
+    #|kno>|# (tx-extract (vector user-name "@" host-name))
     #("haase" "@" #("media" "." "mit" ".edu"))
     
 
@@ -144,7 +144,7 @@ returning the integer position at which the substring starts. For example,
 
     
     
-    #|fdconsole>|# (tx-search '(isdigit+) "My name is 007, JAMES 007")
+    #|kno>|# (tx-search '(isdigit+) "My name is 007, JAMES 007")
     11
     
 
@@ -153,7 +153,7 @@ does match, for example
 
     
     
-    #|fdconsole>|# (tx-matcher '(isdigit+) "123ABC")
+    #|kno>|# (tx-matcher '(isdigit+) "123ABC")
     3
     
 
@@ -162,7 +162,7 @@ pattern, as in
 
     
     
-    #|fdconsole>|# (tx-gather '(isdigit+) "There were 12 grapes and 66 apples")
+    #|kno>|# (tx-gather '(isdigit+) "There were 12 grapes and 66 apples")
     ;; There are 2 results
     {"12" "66"}
     
@@ -173,7 +173,7 @@ numeric values:
 
     
     
-    #|fdconsole>|# (read-from-string
+    #|kno>|# (read-from-string
                  (tx-gather '(isdigit+) "There were 12 grapes and 66 apples"))
     ;; There are 2 results
     {12 66}
@@ -186,7 +186,7 @@ substrings separated by vowels as follows:
     
     
     (define vowels '(+ {"a" "e" "i" "o" "u"}))
-    #|fdconsole>|# (tx-segment "How long has it been?" vowels)
+    #|kno>|# (tx-segment "How long has it been?" vowels)
     ("H" "w l" "ng h" "s " "t b" "n?")
     
 
@@ -194,7 +194,7 @@ which we could glue back together with `string-append`:
 
     
     
-    #|fdconsole>|# (apply string-append (tx-segment "How long has it been?" vowels))
+    #|kno>|# (apply string-append (tx-segment "How long has it been?" vowels))
     "Hw lng hs t bn?"
     
 
@@ -203,7 +203,7 @@ separating strings, so we would have:
 
     
     
-    #|fdconsole>|# (tx-fragment "How long has it been?" vowels)
+    #|kno>|# (tx-fragment "How long has it been?" vowels)
     ("" "H" "o" "w l" "o" "ng h" "a" "s " "i" "t b" "ee" "n?")
     
 
@@ -212,7 +212,7 @@ original string, as in:
 
     
     
-    #|fdconsole>|# (apply string-append
+    #|kno>|# (apply string-append
                   (tx-fragment "How long has it been?" vowels))
     "How long has it been?"
     
@@ -328,9 +328,9 @@ characters in chars (which is a string). E.G.
 
     
     
-    #|fdconsole>|# (tx-match '(char-not "+-") "333.5")
+    #|kno>|# (tx-match '(char-not "+-") "333.5")
     #t
-    #|fdconsole>|# (tx-match '(char-not "+-") "333.5+5i")
+    #|kno>|# (tx-match '(char-not "+-") "333.5+5i")
     #f
     
 
@@ -340,9 +340,9 @@ example, we could rewrite `(islower)` with
 
     
     
-    #|fdconsole>|# (tx-match '(char-range #\a #\z) "a")
+    #|kno>|# (tx-match '(char-range #\a #\z) "a")
     #t
-    #|fdconsole>|# (tx-match '(char-range #\a #\z) "m")
+    #|kno>|# (tx-match '(char-range #\a #\z) "m")
     #t
     
 
@@ -363,7 +363,7 @@ For example, we can recognize certain nonsense words:
 
     
     
-    #|fdconsole>|# (tx-match '(* {"hum" "dum" "doo" "de"}) "humdumdoodedum")
+    #|kno>|# (tx-match '(* {"hum" "dum" "doo" "de"}) "humdumdoodedum")
     #t
     
 
@@ -381,10 +381,10 @@ whose length may vary, e.g.
 
     
     
-    #|fdconsole>|# (tx-extract '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-extract '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                            "foo bar baz")
     (* #("foo" " ") #("bar" " ") #("baz" ""))
-    #|fdconsole>|# (tx-extract '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-extract '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                            "foo, bar, baz, quux")
     (* #("foo" #("," " ")) #("bar" #("," " "))
        #("baz" #("," " ")) #("quux" ""))
@@ -395,7 +395,7 @@ we get the somewhat confusing:
 
     
     
-    #|fdconsole>|# (tx-match '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-match '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                          "")
     #t
     
@@ -404,7 +404,7 @@ though it does have some standards:
 
     
     
-    #|fdconsole>|# (tx-match '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-match '(* #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                          ",")
     #f
     
@@ -414,7 +414,7 @@ least one instance of the pattern. So, we get
 
     
     
-    #|fdconsole>|# (tx-match '(+ #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-match '(+ #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                          "")
     #f
     
@@ -423,7 +423,7 @@ but can still handle the single case:
 
     
     
-    #|fdconsole>|# (tx-match '(+ #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
+    #|kno>|# (tx-match '(+ #((isalnum+) {(eol) (isspace+) #("," (isspace+))}))
                          "cook")
     #t
     
@@ -433,7 +433,7 @@ its top level usage, it just reverses the behaviour of tx-match:
 
     
     
-    #|fdconsole>|# (tx-match '(not (isalpha+)) "good")
+    #|kno>|# (tx-match '(not (isalpha+)) "good")
     #f
     
 
@@ -452,7 +452,7 @@ attention to case, so that you have
 
     
     
-    #|fdconsole>|# (tx-match '(match-case "Good") "good")
+    #|kno>|# (tx-match '(match-case "Good") "good")
     #f
     
 
@@ -462,7 +462,7 @@ turns it back off. So, we can have:
 
     
     
-    #|fdconsole>|# (tx-match
+    #|kno>|# (tx-match
                 '(match-case #("Good" ", " (ignore-case "BAD") ", " "Ugly"))
                 "Good, bad, Ugly")
     #t

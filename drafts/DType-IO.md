@@ -22,11 +22,11 @@ example,
 
     
     
-          #|fdconsole>|# (write-dtype-to-packet "foo")
+          #|kno>|# (write-dtype-to-packet "foo")
           [#PACKET 8 0x0600000003666f6f]
-          #|fdconsole>|# (write-dtype-to-packet "föb")
+          #|kno>|# (write-dtype-to-packet "föb")
           [#PACKET 9 0x400206006600f60062]
-          #|fdconsole>|# (write-dtype-to-packet 88)
+          #|kno>|# (write-dtype-to-packet 88)
           [#PACKET 5 0x0300000058]
         
     
@@ -44,6 +44,6 @@ the systems they are describing.
 ---|---  
   
 FDScript also provides a number of functions for accessing operating system
-functions. These are useful for tracking resources, converting non-FramerD
-data into FramerD data, and other operations.
+functions. These are useful for tracking resources, converting non-Kno
+data into Kno data, and other operations.
 

@@ -1,6 +1,6 @@
 # Choices
 
-One of the key data and control structures of Framer is the *choice*. A **choice** represents an unordered set of alternative values and allows the natural expression of many search, set, and iteration operations. Choices are based on John McCarthy's AMB operator [original paper] where execution automatically explores multiple compute paths.
+One of the key data and control structures of Kno is the *choice*. A **choice** represents an unordered set of alternative values and allows the natural expression of many search, set, and iteration operations. Choices are based on John McCarthy's AMB operator [original paper] where execution automatically explores multiple compute paths.
 
 The key idea is that when an argument to a procedure is a *choice*, the procedure automatically iterates over the alternatives in the choice and returns the alternative results as a choice. With multiple arguments, the procedure iterates over all the combinations of the values in the passed arguments (the cross product). The printed representation of a choice consists of the alternatives separated by spaces and surrounded by curly braces ({}). Here's an example of a choice in Scheme:
 ```(list {1 2 3} {"one" "two"}
@@ -12,7 +12,7 @@ The key idea is that when an argument to a procedure is a *choice*, the procedur
  (3 "three")}
 ```
 
-Like a mathematical set, choices are unordered collections of values without duplicates. Unlike a set, a choice can't be an element in a choice. In Framer, normal data values are treated as choices with one alternative.
+Like a mathematical set, choices are unordered collections of values without duplicates. Unlike a set, a choice can't be an element in a choice. In Kno, normal data values are treated as choices with one alternative.
 
 Compound structures (pairs, vectors, tables, etc) can have choices as values. As a knowledge representation language, choices are used to represent *multi-valued slots*. As a database foundation, choices are used to represent mappings of keys to the objects they characterize.
 
@@ -26,29 +26,29 @@ The C implementation of choices is optimized for performance. Choices are immuta
 
 ## Choices: Non-Deterministic Values
 
-FramerD allows values to be "non- deterministic", implicitly
+Kno allows values to be "non- deterministic", implicitly
 representing several possible results or outcomes.  These values,
 called choices, simplify many programming patterns.
   
-FramerD includes a novel facility for **non-deterministic programming**
+Kno includes a novel facility for **non-deterministic programming**
 organized around a construct called the _choice_. A  choice describes a set of
-values which may be any object _except_ another choice. When FramerD
+values which may be any object _except_ another choice. When Kno
 encounters a choice, it automatically explores different possible outcomes
 based on each element of the choice. This makes it very simple to describe
 certain kinds of processes and operations by characterizing the inputs and
 outputs of procedures as _choices_ rather than single values.
 
-Choices in FramerD are descended from the AMB operator discussed by John
+Choices in Kno are descended from the AMB operator discussed by John
 McCarthy and various versions of this idea implemented by David Chapman, Ramin
-Zabih, David McAllester, and Jeff Siskind. They first entered FramerD in its
-predecessor language, `Framer`, as a way of regularizing functions involving
+Zabih, David McAllester, and Jeff Siskind. They first entered Kno in its
+predecessor language, `Kno`, as a way of regularizing functions involving
 multi-valued and single-valued slots.
 
 Choices are distinct from the _multiple values_ provided by Common Lisp and
 as specified by the R5RS Scheme standard. These facilities allow a procedure
 to return _structured_ multiple values, where different value _positions_ have
 different semantics (e.g. the first value might be an x coordinate and the
-second value might be a y coordinate). Choices in FramerD, on the other hand,
+second value might be a y coordinate). Choices in Kno, on the other hand,
 represent an unstructured set of values.
 
 Curly braces represent literal choices, so evaluating a choice between 3, 4,
@@ -79,7 +79,7 @@ while multiplying the set of choices by itself produces even more options:
               
     
 
-Whenever FramerD applies a procedure to a set of choices, it picks each of
+Whenever Kno applies a procedure to a set of choices, it picks each of
 the choices, applies the procedure, and combines the results; thus, if we
 define SQUARE as:
 
@@ -110,7 +110,7 @@ procedure to it, as in:
               
     
 
-Most FramerD procedures work in exactly this way when given non deterministic
+Most Kno procedures work in exactly this way when given non deterministic
 sets for arguments, passing on any non-determinism in their arguments to their
 results. However, some procedures work differently by either returning
 deterministic results for non-deterministic arguments into a single result or
@@ -283,13 +283,13 @@ to the `INTERSECT` procedure, as in:
       
     
 
-Of course, this is an inefficient way to compute intersections. FramerD
+Of course, this is an inefficient way to compute intersections. Kno
 provides a number of special forms for dealing with non-deterministic values,
 which we describe in the next section.
 
 ## Combining Choices
 
-There are a variety of FramerD special forms for dealing with non-
+There are a variety of Kno special forms for dealing with non-
 deterministic values. They are called "special" forms because they do not
 follow the normal rules for non-deterministic procedure combination.
 
@@ -304,7 +304,7 @@ follow the normal rules for non-deterministic procedure combination.
     
 
 On very large choices, operations like intersection can be very time
-consuming. FramerD provides a special flavor of choice, the _sorted choice_
+consuming. Kno provides a special flavor of choice, the _sorted choice_
 which can be optimized for these sorts of operations. The function ` sorted-
 choice` returns such a choice.
 
@@ -492,7 +492,7 @@ of a lambda would automatically iterate through the choices..)
 ## Iterating over choices
 
 Sometimes it is important to be able to process each element of a choice
-separately. FramerD provides three special forms supporting this kind of
+separately. Kno provides three special forms supporting this kind of
 processing, `DO-CHOICES, FOR-CHOICES,` and `FILTER-CHOICES`:
 
 `(DO-CHOICES (var val-expr) expr1 expr2...)`

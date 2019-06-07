@@ -2,7 +2,7 @@
 
 ## Simple but Handy
 
-In addition to the facilities above, the text library (or FDScript itself)
+In addition to the facilities above, the text library (or Kno itself)
 include some handling functions for text strings:
 
 (has-suffix suffix string)

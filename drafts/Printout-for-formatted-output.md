@@ -1,14 +1,14 @@
 # PRINTOUT for formatted output
 
-FramerD includes a formatted output library modelled (and named)
+Kno includes a formatted output library modelled (and named)
 after InterLisp's PRINTOUT. PRINTOUT can be used to create formatted
 messages for the user or to generate textual data files.  The PRINTOUT
 model is also used by the HTML generation procedures in the
 `fdweb` library.
   
-FramerD provides a simple and elegant way of generating formatted output.
+Kno provides a simple and elegant way of generating formatted output.
 Most other Lisp dialects provide `FORMAT` commands descended in spirit from
-Fortran's `FORMAT` directive. In FramerD, we instead take InterLisp's
+Fortran's `FORMAT` directive. In Kno, we instead take InterLisp's
 `PRINTOUT` expression and use it as our model. Each formatted output procedure
 takes an arbitrary number of arguments and evaluates each one. If it is
 string, it is output without enclosing quotes; if it is the void value (such
@@ -78,17 +78,17 @@ For example
       
     
 
-FramerD support for [generating HTML](www.html#Generating%20formatted%20HTML)
+Kno support for [generating HTML](www.html#Generating%20formatted%20HTML)
 is based on this formatted output model.
 
 ## Useful Input/Output Functions
 
-FramerD provides a number of special functions for input and
+Kno provides a number of special functions for input and
 output. These include forms and procedures for binding the default
 input and output streams, working with "virtual streams" writing
 to strings, and doing binary input and output.
   
-FramerD implements Scheme **ports** as an input and output abstraction. The
+Kno implements Scheme **ports** as an input and output abstraction. The
 function ` open-input-file` opens an external file for input; the function
 `open-output-file` opens an external file for output. The results of these
 functions can be used as second arguments to functions like `write`,

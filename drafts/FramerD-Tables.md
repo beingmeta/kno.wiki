@@ -1,10 +1,10 @@
 # Tables
 
-FDscript provides primitive hashtables and "hashsets" to support
+Kno provides primitive hashtables and "hashsets" to support
 efficient operations with large heterogenous data sets. These are
 analogous to Perl's associative arrays or Python's dictionaries.
   
-FDScript provides fast implementations of sets and association tables using an
+Kno provides fast implementations of sets and association tables using an
 internal hashing implementation. These functions are similar to those provided
 by other programming environments, so our descriptions here will be brief.
 
@@ -29,24 +29,24 @@ For example, the following code stores the squares of the integers from 0 to
 
     
     
-          #|fdconsole>|# **(define square-table (make-hashtable))**
-          #|fdconsole>|# **squares-table**
+          #|kno>|# **(define square-table (make-hashtable))**
+          #|kno>|# **squares-table**
           [#hashtable 0/19]
-          #|fdconsole>|# **(dotimes (i 200) (hashtable-add! square-table i (* i i)))**
-          #|fdconsole>|# **squares-table**
+          #|kno>|# **(dotimes (i 200) (hashtable-add! square-table i (* i i)))**
+          #|kno>|# **squares-table**
           [#hashtable 200/271]
-          #|fdconsole>|# **(hashtable-get square-table 20 #f)**
+          #|kno>|# **(hashtable-get square-table 20 #f)**
           400
-          #|fdconsole>|# **(hashtable-zap! square-table 20)**
-          #|fdconsole>|# **(hashtable-get square-table 20 #f)**
+          #|kno>|# **(hashtable-zap! square-table 20)**
+          #|kno>|# **(hashtable-get square-table 20 #f)**
           {}
-          #|fdconsole>|# **(hashtable-add! square-table 30 300)** ; Not true!
-          #|fdconsole>|# **(hashtable-get square-table 30 #f)**
+          #|kno>|# **(hashtable-add! square-table 30 300)** ; Not true!
+          #|kno>|# **(hashtable-get square-table 30 #f)**
           {900 300} ;  < Note multiple values
         
     
 
-FDScript also provides a "hashset" facility for maintaining large sets of
+Kno also provides a "hashset" facility for maintaining large sets of
 objects with fast tests for membership
 
 (make-hashset)
@@ -68,20 +68,20 @@ For example, the following code stores some number of primes in a hashset:
 
     
     
-          #|fdconsole>|# **(define primes-table (make-hashset))**
-          #|fdconsole>|# **primes-table**
+          #|kno>|# **(define primes-table (make-hashset))**
+          #|kno>|# **primes-table**
           [#hashset 0/19]
-          #|fdconsole>|# **(hashset-add! primes-table (amb 1 2 3 5 7 11 13 17 19 23 29))**
-          #|fdconsole>|# **(hashset-get primes-table 15)**
+          #|kno>|# **(hashset-add! primes-table (amb 1 2 3 5 7 11 13 17 19 23 29))**
+          #|kno>|# **(hashset-get primes-table 15)**
           #F
-          #|fdconsole>|# **(hashset-get primes-table 17)**
+          #|kno>|# **(hashset-get primes-table 17)**
           #T
-          #|fdconsole>|# **(hashset-get primes-table 2)**
+          #|kno>|# **(hashset-get primes-table 2)**
           #T
-          #|fdconsole>|# **(hashset-zap! primes-table 2)**
-          #|fdconsole>|# **(hashset-get primes-table 2)**
+          #|kno>|# **(hashset-zap! primes-table 2)**
+          #|kno>|# **(hashset-get primes-table 2)**
           #F
-          #|fdconsole>|# **(hashset-elts primes-table)**
+          #|kno>|# **(hashset-elts primes-table)**
           {1 2 3 5 7 11 13 17 19 23 29}
         
     

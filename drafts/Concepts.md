@@ -1,24 +1,24 @@
-# FramerD Concepts
+# Kno Concepts
 
 Quick ref: [OIDs and the Object Database]  [Persistent Indices]  [Frames in
-FramerD]  [Searching for Frames]  [The DTYPE Protocol]
+Kno]  [Searching for Frames]  [The DTYPE Protocol]
 
 * * *
 
-Architecture | FramerD has a layered architecture  
+Architecture | Kno has a layered architecture  
 ---|---  
   
 
 ## OIDs and the object database
 
-FramerD provides a simple object database which associates numeric
+Kno provides a simple object database which associates numeric
 **object identifers** (OIDs) with DType structures. DType structures
 can contain these object identifiers so that one DType structure can
 point to the location in the object database where another DType
 structure
 is stored.
   
-One of the major components of FramerD is a distributed persistent object
+One of the major components of Kno is a distributed persistent object
 database. Objects in the database are designated by unique object identifiers
 or OIDs. The allocation of OIDs is managed so that different users, projects,
 or programs will not use the same OID for different purposes.
@@ -93,7 +93,7 @@ object identifiers.
 > _The Lisp programmer knows the value of everything but the cost of nothing._  
 >  Alan Perlis
 
-The FramerD procedure `use-pool` arranges for the current session to access a
+The Kno procedure `use-pool` arranges for the current session to access a
 particular pool of OIDs. It's single argument is either a filename or a
 network specification of the sort used for remote evaluation (e.g.
 `brico@framerd.org'). Once `use-pool` has been called, the value of an OID in
@@ -101,7 +101,7 @@ the pool can be extracted by the procedure `OID-VALUE` e.g.
 ```
 
           #|fdconsole>|# **(USE-POOL "brico@framerd.org")**
-          [11:57:27 Session id=FramerD haase@eliza.media.mit.edu /OS:DIGITAL UNIX /Compiled:Feb 10 1997 /Started:Tue Feb 11 11:57:27 1997]
+          [11:57:27 Session id=Kno haase@eliza.media.mit.edu /OS:DIGITAL UNIX /Compiled:Feb 10 1997 /Started:Tue Feb 11 11:57:27 1997]
           [11:57:27 Added pool brico@framerd.org]
           [#POOL brico@framerd.org @1/0+1048576 {}]
           #|fdconsole>|# **(OID-VALUE @1/33334)**
@@ -214,7 +214,7 @@ There are three basic `commitment' procedures for OIDs and pools:
 
      saves all the changes to OIDs in the current session, and
 
-**All changes are automatically committed if your FramerD session exits
+**All changes are automatically committed if your Kno session exits
 normally (and lost if it exits abnormally).**
 
 Not all OIDs can be changed or modified. If you change an OID in a file pool,
@@ -287,7 +287,7 @@ Creating a pool automatically causes the pool to be _used_ , just as if you
 had called `use-pool` on the argument.
 
 The command-line program `make-file-pool` also creates file pools; it looks
-just like the FramerD call, but without the parentheses, e.g.
+just like the Kno call, but without the parentheses, e.g.
 
     
     
@@ -296,20 +296,20 @@ just like the FramerD call, but without the parentheses, e.g.
           
         
 
-This command line program is written in and invokes FramerD, but it doesn't
+This command line program is written in and invokes Kno, but it doesn't
 require that the user deal with the listener and associated parentheses. It
 also generates a message describing what it has done.
 
-Frames in FramerD | Frames are at the heart of FramerD, providing a way to
+Frames in Kno | Frames are at the heart of Kno, providing a way to
 build complex extensible descriptions and to share pointers to these
 descriptions between different databases and applications.  
 ---|---  
   
-The word "frame" in FramerD comes from its support for frames, a popular AI
-representation model. A frame in FramerD is an OID whose value consists of a
+The word "frame" in Kno comes from its support for frames, a popular AI
+representation model. A frame in Kno is an OID whose value consists of a
 set of slots. Each slot consists of a slotid \--- either a symbol or an OID
 --- and a set of values. Slots divide the description of objects into several
-labelled parts. For instance, the following frame from the FramerD port of
+labelled parts. For instance, the following frame from the Kno port of
 WordNet represents the concept (synset) of an "example":
 
     
@@ -364,7 +364,7 @@ When the slotid is itself a frame (i.e. an OID whose value is a slotmap),
 operations on the slot are more complicated. Instead of just operating on the
 slot's data, operations evaluate methods for computing or testing for values,
 adding or removing elements, or checking that the given frames or values are
-correct. The methods are expressions in FramerD, the FramerD scripting
+correct. The methods are expressions in Kno, the Kno scripting
 language, which can access the variables frame, slotid, data, and value which
 contain the details of the particular slot and (when appropriate) the value
 being added, removed, or tested for. The expressions are stored in the
@@ -399,14 +399,14 @@ the recursive operation either:
 This allows slots to freely refer to one another without concern for infinite
 recursion.
 
-## Getting at Frames from FramerD
+## Getting at Frames from Kno
 
 The procedure `FRAME-CREATE` creates a frame and requires specifying a pool in
 which the frame's OID will be allocated. The value returned by `FRAME-CREATE`
 is this OID. If the pool argument is `#f` (false), a raw slotmap (rather than
 an OID whose value is a slotmap) is returned. All of the frame procedures will
 take a raw slotmap as an argument, but the unique identity of the slotmap will
-not be preserved between FramerD sessions.
+not be preserved between Kno sessions.
 
 This is a subtle but important point. If you save a raw slotmap, subsequent
 changes to the slotmap will not be shared. If you save a frame (an OID whose
@@ -429,7 +429,7 @@ assigned to the frame, e.g.
             
           
 
-the slot `%ID` is used by FramerD when displaying the frame's OID, as
+the slot `%ID` is used by Kno when displaying the frame's OID, as
 you can see in the printed value above.
 
 The procedure `GET` extracts a slot from a frame given a slotid, E.G.
@@ -491,7 +491,7 @@ For example, The following code converts a frame into an association list
 
 When a slotid is another frame, procedures like `get` and `assert!` act a
 little differently based on the slots of that frame. Each operation has a
-special slot associated with it and that slot contains a set of FramerD
+special slot associated with it and that slot contains a set of Kno
 expressions which may be evaluated when the operation is performed:
 
 OPERATION | SLOT | VARIABLES BOUND  
@@ -540,7 +540,7 @@ so that we can ask:
 Persistent Indices | Indices are a way of storing and manipulating
 associations between objects and descriptions. They can be used to go from
 words to their roots (e.g. "flew" to "fly") or from features to findings (e.g.
-"BROTHER-OF Ken" to "Bruce"). FramerD's indices are persistent **incremental**
+"BROTHER-OF Ken" to "Bruce"). Kno's indices are persistent **incremental**
 data structures designed to support millions of keys.  
 ---|---  
   
@@ -565,7 +565,7 @@ server or in the file system \--- for when it is needed. When neccessary, it
 goes to the server or file and retrieves the needed mappings. A quite small
 application can access a huge index through this method.
 
-FramerD has two sorts of built-in indices. File indices store mappings in a
+Kno has two sorts of built-in indices. File indices store mappings in a
 file on a local or remote disk and retrieve mappings by random access in the
 file. Network indices use a simple protocol to access DType servers which
 provide mappings to their clients. These two types are interchangable.
@@ -581,7 +581,7 @@ which is important for certain kinds of statistical retrieval algorithms.
 
 Indices also cache values in two directions. When an index goes to a file or
 server to get a mapping, it caches the result locally so that a subsequent
-request can proceed much faster. For this reason, some FramerD applications
+request can proceed much faster. For this reason, some Kno applications
 may speed up over time as they cache commonly referenced index keys.
 
 When an index is modified, the modifications are stored locally with the
@@ -597,7 +597,7 @@ be associated with all the frames whose `year-of-birth` slot was `1961`. These
 indices can be used to find frames with particular properties or combinations
 of properties as well as for more flexible "fuzzy" searches.
 
-## Using indices from FramerD
+## Using indices from Kno
 
 Indices are accessed by the function **`USE-INDEX`** :
 
@@ -638,7 +638,7 @@ a hashtable:
 
 Changes to indices are like changes to pools in that they need to be
 **committed** to be permanent. Changes are committed automatically if the
-FramerD session exits normally. Changes can also be committed manually:
+Kno session exits normally. Changes can also be committed manually:
 
 **`(COMMIT-INDEX index)`**
 
@@ -666,7 +666,7 @@ There are a number of special functions for dealing with file indices.
 
 **`(make-file-index filename minsize)`**
 
-    Creates a new file index in the file filename that contains at least minsize slots. Note that file indices have a fixed size and need to be explicitly grown using maintenance tools built into FramerD or available from the command prompt. This is because growing a file index with millions of keys can be very time consuming and couldn't be "transparent" even if you wanted it to be. 
+    Creates a new file index in the file filename that contains at least minsize slots. Note that file indices have a fixed size and need to be explicitly grown using maintenance tools built into Kno or available from the command prompt. This is because growing a file index with millions of keys can be very time consuming and couldn't be "transparent" even if you wanted it to be. 
 **`(cache-index index)`**
 
     When index is a file index, this keeps a copy of the files offset table in memory, which improves access time by avoiding one disk seek. This is especially useful when disk seeks are particularly slow (for instance with CD-ROM drives).
@@ -694,14 +694,14 @@ index.
 File indices have standard sizes at roughly powers of 2 and user specified
 sizes are rounded up to the nearest standard size.
 
-Searching for Frames | FramerD builds an object indexing facility on top of
+Searching for Frames | Kno builds an object indexing facility on top of
 the general association facility described above. Indexing a frame stores
 inverse pointers from its properties to the frame. This allows the frame to be
 found later based on a set of properties or to find objects similar (i.e. with
 common properties) to one particular frame.  
 ---|---  
   
-FramerD builds an object indexing facility on top of the general association
+Kno builds an object indexing facility on top of the general association
 facility described above. Indexing a frame stores inverse pointers from its
 properties to the frame. This allows the frame to be found later based on a
 set of properties or to find objects similar (i.e. with common properties) to
@@ -811,7 +811,7 @@ but returns those objects with the largest number of matching properties.
 _I'll have what she's having._  
 from **When Harry Met Sally**
 
-One of the most powerful search mechanisms in FramerD is "similarity
+One of the most powerful search mechanisms in Kno is "similarity
 searching" which begins with an object or set of objects and finds
 objects which have the same properties as those objects, weighting as
 higher those which are more in common among the set of initial
@@ -859,12 +859,12 @@ them together in the first place.
 ## The DTYPE Protocol
 
 DTypes are a binary data format and communications protocol underlying
-FramerD. DTypes allow the storage and transmission of complex
+Kno. DTypes allow the storage and transmission of complex
 recursively structured objects. DTypes can be extended to encode
 application-specific data while still using generic facilities for
 storage and search.
 
-DTypes are a portable data representation used throughout the FramerD suite of
+DTypes are a portable data representation used throughout the Kno suite of
 libraries, tools, and applications. There are two basic levels to the DType
 representation: a minimal set of "core data types" and an extensible external
 binary representation for those types and their extensions. Applications and
@@ -882,12 +882,12 @@ prototyping of applications and protocols as well as their on-line extension.
 The minimal set of native types include fixed and floating point numbers,
 ASCII strings and symbols, vectors and pair structures. It also includes some
 special types, especially the OID (Object IDentifier) pointers used by the
-FramerD object database. The external binary representation is used in three
+Kno object database. The external binary representation is used in three
 primary ways:
 
   * in communicating among clients and servers using a remote procedure call protocol;
-  * in storing the values associated global "Object IDentifiers" (OIDs) by FramerD's [object database](odb.html);
-  * in associating structured objects to one another through [FramerD indices](indices.html).
+  * in storing the values associated global "Object IDentifiers" (OIDs) by Kno's [object database](odb.html);
+  * in associating structured objects to one another through [Kno indices](indices.html).
 
 The DType core representation includes the following types:
 
@@ -902,7 +902,7 @@ The DType core representation includes the following types:
   * OIDs (object identifiers) identifying in a virtual 64-bit address space
   * Exceptions and Errors (representing unusual conditions)
 
-Native applications can provide their own types and use FramerD storage and
+Native applications can provide their own types and use Kno storage and
 indexing facilities by implementing extensions to the external binary
 representation for their types. These extensions can either be in the form of
 compounds or package types.
@@ -917,9 +917,9 @@ bytes of size information and some amount of additional data. The value of the
 first byte identifies a "package" for the extension; the value of the second
 byte (which is defined by the package maintainer) specifies a more precise
 type code and also specifies the format of the subsequent data in a fashion
-which FramerD facilities can manipulate without interpreting.
+which Kno facilities can manipulate without interpreting.
 
-The core FramerD libraries introduce new datatypes with packaged data
+The core Kno libraries introduce new datatypes with packaged data
 representations for:
 
   * **choices** used to represent unordered sets of alternative results and values

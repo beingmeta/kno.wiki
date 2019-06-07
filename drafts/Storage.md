@@ -1,4 +1,4 @@
-Persistent storage in Framer is organized around three key concepts: OIDs, pools, and indices
+Persistent storage in Kno is organized around three key concepts: OIDs, pools, and indices
 
 * OIDs are persistent object identifiers;
 * Pools are tables which map a range of OIDs into individual lisp values;

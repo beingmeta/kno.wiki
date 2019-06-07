@@ -2,13 +2,13 @@
 
 ## Exploring the Filesystem
 
-FDScript uses strings to represent files and directories in the file system.
+Kno uses strings to represent files and directories in the file system.
 The file system can be explored by the functions `GETFILES` and `GETDIRS`.
 `GETFILES` takes a directory name and returns all of the files it contains;
 `GETDIRS` also takes a directory name but returns all of the subdirectories it
 contains. The following procedure gets all of the files recursively underneath
 a particular directory, taking advantage of `getfiles`, `getdirs`, and
-FDScript's automatic non-determinism:
+Kno's automatic non-determinism:
 
     
     
@@ -56,23 +56,23 @@ file2.
 defaulting to the current user.
 
     
-                  #|fdconsole>|# (get-user-data)
+                  #|kno>|# (get-user-data)
               #[UID 31406
               GID 501
               UNAME "haase"
               TEXT-DATA "Kenneth Haase"
               HOMEDIR "/local/haase"
               SHELL "/bin/bash"]
-              #|fdconsole>|# (get-user-data "root")
+              #|kno>|# (get-user-data "root")
               #[UID 0 GID 0 UNAME "root" TEXT-DATA "root" HOMEDIR "/root" SHELL "/bin/bash"]
-              #|fdconsole>|# (get-user-data 0)
+              #|kno>|# (get-user-data 0)
               #[UID 0 GID 0 UNAME "root" TEXT-DATA "root" HOMEDIR "/root" SHELL "/bin/bash"]
             
     
 
   * `(get-homedir)` returns the absolute pathname of the current user's home directory. 
     
-                  #|fdconsole>|# (get-homedir)
+                  #|kno>|# (get-homedir)
               "/local/haase"
             
     

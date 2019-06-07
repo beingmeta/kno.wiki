@@ -3,10 +3,10 @@
 Since the world is an uncertain place, programs can often
 encounter unexpected conditions and situations. One tool for building robust
 but understandable programs is to separate out the routine execution of
-procedures from the handling of unexpected conditions. FramerD has several
+procedures from the handling of unexpected conditions. Kno has several
 tools for supporting this sort of horizontal modularization.
   
-The FramerD error model is based on the idea of user procedures or primitives
+The Kno error model is based on the idea of user procedures or primitives
 _raising exceptions_ to indicate an unexpected condition. In the current
 model, there is no way to handle the error where it occurred (by, for
 instance, trying an operation again). Instead, programs can set up contexts
@@ -20,9 +20,9 @@ error. For example,
 
     
     
-    #|fdconsole>|# (signals-error? (+ 2 3))
+    #|kno>|# (signals-error? (+ 2 3))
     #f
-    #|fdconsole>|# (signals-error? (+ 2 'a))
+    #|kno>|# (signals-error? (+ 2 'a))
     [#ERROR ("Type Error" "+: not an integer" A)]
     
 
@@ -33,17 +33,17 @@ can be accessed with the primitives `ERROR-EXCEPTION`, `ERROR-DETAILS`, and
 
     
     
-    #|fdconsole>|# (define errobj (signals-error? (+ 2 'a)))
+    #|kno>|# (define errobj (signals-error? (+ 2 'a)))
     #f
-    #|fdconsole>|# errobj
+    #|kno>|# errobj
     [#ERROR ("Type Error" "+: not an integer" A)]
-    #|fdconsole>|# (error? errobj)
+    #|kno>|# (error? errobj)
     #T
-    #|fdconsole>|# (error-exception errobj)
+    #|kno>|# (error-exception errobj)
     "Type Error"
-    #|fdconsole>|# (error-details errobj)
+    #|kno>|# (error-details errobj)
     "+: not an integer"
-    #|fdconsole>|#(error-irritant errobj)
+    #|kno>|#(error-irritant errobj)
     A
     
 
@@ -53,7 +53,7 @@ returned the evaluation. E.G.
 
     
     
-    #|fdconsole>|# (signals-error+? (+ 2 3))
+    #|kno>|# (signals-error+? (+ 2 3))
     #f
     ;;+1: 5
     
@@ -62,15 +62,15 @@ These additional values can be accessed using `multiple-value-bind`, as in:
 
     
     
-    #|fdconsole>|# (define (test-eval expr)
+    #|kno>|# (define (test-eval expr)
                  (multiple-value-bind (error? result) (signals-error+? (eval expr))
                    (if error? (lineout "Evaluating " expr " signalled " error?)
                        (lineout "Evaluating " expr " returned " result))))
-    #|fdconsole>|# (test-eval '(+ 2 3))
+    #|kno>|# (test-eval '(+ 2 3))
     Evaluating (+ 2 3) returned 5
-    #|fdconsole>|# (test-eval '(+ 2 a))
+    #|kno>|# (test-eval '(+ 2 a))
     Evaluating (+ 2 A) signalled [#ERROR ("Variable is unbound" "EVAL" A)]
-    #|fdconsole>|# (test-eval '(+ 2 'a))
+    #|kno>|# (test-eval '(+ 2 'a))
     Evaluating (+ 2 'A) signalled [#ERROR ("Type Error" "+: not an integer" A)]
     
 
@@ -98,7 +98,7 @@ expression. If any exceptions are raised during the execution of the body, the
 `CATCH-ERRORS` form returns an _error object_ describing the raised exception,
 its details, and the irritant.
 
-User FramerD code can signal an error with the form `RAISE-EXCEPTION`. It
+User Kno code can signal an error with the form `RAISE-EXCEPTION`. It
 takes one to three arguments: an exception name (a string or symbol), a
 details description (a string), and an irritant (a lisp object).
 

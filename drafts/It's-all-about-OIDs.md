@@ -1,6 +1,6 @@
 # It's all about OIDs
 
-OIDs are a central part of Framer's architecture. The important thing about OIDs are:
+OIDs are a central part of Kno's architecture. The important thing about OIDs are:
 * they are globally unique IDs (or trivially mappable into globally unique IDs)
 * they are zero-cost, so there is no allocated memory associated with an OID reference
 * they have values, which are usually tables of some sort (especially slotmaps)

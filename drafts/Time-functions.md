@@ -1,6 +1,6 @@
 # Time functions
 
-The basic time structure in FramerD is the timestamp which comes in two
+The basic time structure in Kno is the timestamp which comes in two
 flavors: simple timestamps which represent moments with a precision of seconds
 and complex timestamps which representation moments with varying degrees of
 precision (days, seconds, milliseconds, microseconds, etc) and also carry

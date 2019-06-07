@@ -1,13 +1,13 @@
 # Subjogs
 
-FDScript programs can run other programs as subjobs and
+Kno programs can run other programs as subjobs and
 read and write input from those subjobs.
   
-A subjob is a separate process from the FDScript interpreter with which the
+A subjob is a separate process from the Kno interpreter with which the
 interpreter interacts. Subjobs can be local subjobs (started as programs on
 the same machine as the interpreter) or remote subjobs (started by connecting
 to a remote socket across the Internet). Both of these are called subjobs
-because the FDScript process may send output to and read input from them.
+because the Kno process may send output to and read input from them.
 
 The simplest sort of subjob is started with the `SYSTEM` procedure, which
 executes a command on the local operating system. It takes no input (other
@@ -20,15 +20,15 @@ and uses them to construct a command line. For example:
 
     
     
-    #|fdconsole>|# (define filename "test.fdx")
-    #|fdconsole>|# (system "chmod a+x " filename)
+    #|kno>|# (define filename "test.fdx")
+    #|kno>|# (system "chmod a+x " filename)
     1
     
 
 The `OPEN-PROCESS` procedure starts a parallel subprocess. It's first argument
 is the program to start and its remaining arguments are converted into strings
 and passed to the program. `OPEN-PROCESS` starts the subprocess and
-immediately returns a **subjob** which FDScript process can interact with.
+immediately returns a **subjob** which Kno process can interact with.
 This interaction occurs through regular I/O function addressed to particular
 ports associated with the process.
 
@@ -44,17 +44,17 @@ file named by the string; if the first argument is false `#F`, errors are sent
 to a special stream which can be retrieved by the `SUBJOB-ERRORS` accessor. If
 the first argument is anything else, errors are just sent to the console.
 
-For example, this interaction shows FDScript using an inferior FDScript
+For example, this interaction shows Kno using an inferior Kno
 process to evaluate expressions:
 
     
     
-    #|fdconsole>|# (define xx (open-process "fdscript" "-"))
+    #|kno>|# (define xx (open-process "Kno" "-"))
     ;; Nothing (void) was returned
     ;; Values changed (1): XX
-    #|fdconsole>|# (printout-to (subjob-input xx) '(+ 2 3 (* 4 5)) "\n")
+    #|kno>|# (printout-to (subjob-input xx) '(+ 2 3 (* 4 5)) "\n")
     ;; Nothing (void) was returned
-    #|fdconsole>|# (readline (subjob-output xx))
+    #|kno>|# (readline (subjob-output xx))
     "25"
     
 

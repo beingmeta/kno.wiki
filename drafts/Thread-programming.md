@@ -1,16 +1,16 @@
-Multi-Threaded Programming | FDScript experimentally provides facilities for
+Multi-Threaded Programming | Kno experimentally provides facilities for
 multi-threaded programming. These include procedures for starting parallel
 threads of computation and for synchronizing access to shared resources.  
 ---|---  
   
-On some platforms, FDScript provides support for the implementation of multi-
+On some platforms, Kno provides support for the implementation of multi-
 threaded applications. Multi-threaded applications can do many things at once,
 proceeding with one task while blocked on another. On machines with multiple
 processors, different tasks can be divided among the different processors,
 possibly leading to performance improvements over performing all of the tasks
 on a single processor.
 
-The support for multi-threaded programming in FDScript is provisional. The
+The support for multi-threaded programming in Kno is provisional. The
 chief constructs for starting multiple independent threads are `PARALLEL` and
 `SPAWN`.
 
@@ -29,14 +29,14 @@ chief constructs for starting multiple independent threads are `PARALLEL` and
 
 ## Synchronized Procedures
 
-FDScript also provides _synchronized procedures_. A procedure returned by `
+Kno also provides _synchronized procedures_. A procedure returned by `
 SLAMBDA` (which is syntatically identical to `LAMBDA`) or defined by `SDEFINE`
 (which is syntactically identical to `DEFINE`) is guaranteed to be running in
 only one thread at any moment.
 
 For example, the following server initialization (.fdz) file uses a
 synchronized lambda to control writing to a data file even when running on a
-multi-threaded server (by default, FramerD servers are multi-threaded on
+multi-threaded server (by default, Kno servers are multi-threaded on
 platforms where `configure` can figure out how to compile them thus).
 
     
