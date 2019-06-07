@@ -1,6 +1,6 @@
-[Threads](Kno-Threads.md)
+[Threads](Kno-Threads)
 
-[Configs](The-CONFIG-System.md)
-* [Standard config options](allconfigs.md)
+[Configs](The-CONFIG-System)
+* [Standard config options](allconfigs)
 
 
