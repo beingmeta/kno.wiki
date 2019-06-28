@@ -1,52 +1,112 @@
-The configuration system provides a simple run-time database for accessing and modifying attributes of a running application. These can include:
-* low-level operating system attributes (such as the PID of the running process),
-* low-level resources or limits (such as physical memory or maximum execution time)
-* component attributes (such as the default database cache level, or the currently open pools or indexes),
-* language runtime configuration (such as the LOADPATH for C or Scheme modules), 
-* text I/O settings, such as the character encoding or maximum display lengths or depths;
-* logging/tracing behavior, such as general or component loglevels
-* defining application information, such as ports or addresses
-* application customization information, such as messages or preferences.
+KNO's **config system** provides a unified way to configure and
+customize applications and services at runtime. This also provides a
+way to interrogate or customize KNO irself.
 
-The data model for the configuration system is a flat key-value database where the keys are strings (ignoring case and punctuation) and the values are arbitrary LISP objects. Some keys are *storage-based*: where specifying or getting values simply stores or retrieves a value. Other keys are *method-based*: so that getting or specifying a value takes actions which may include modifying run-time state or making external changes (writing to files, network, etc).
+The *config system* is organized around named *settings* which
+describe aspects of KNO's current environment. The value of a setting
+is accessed by the `CONFIG` function:
+````console
+#|kno>| (config 'KNOVERSION)
+#|=>| "5.0.1"
+````
 
-## Scheme functions
+Other settings describe details of the current machine, operating system, or process, for example:
+````console
+#|kno>| (config 'DIRECTORY)
+#|=>| "/src/kno/docs/wiki"
+#|kno>| (config 'ELAPSED)
+#|=>| "/src/kno/docs/wiki"
+#|kno>| (config 'STARTED)
+#|=>| "/src/kno/docs/wiki"
+#|kno>| (config 'PID)
+#|=>| 11977
+#|kno>| (config 'PPID)
+#|=>| 3713
+#|kno>| (config 'HOSTNAME)
+#|=>| 3713
+````
 
-The Scheme interface to the config system uses either symbols or strings (interchangably and equivalently) as configuration settings. There are five core functions:
-* `(CONFIG *key* [*default*])` gets the configuration value identified by *key*;
-* `(CONFIG! *key* *value*)` updates the configuration setting identified by *key* with *value*;
-* `(CONFIG-DEFAULT! *key* *value*)` updates a configuration setting if it has not been modified by a previous call to `CONFIG!` or `CONFIG-DEFAULT!`.
-* `(LOAD-CONFIG *source*)` loads a *configuration file* from *source* which is usually a filename.
-* `(CONFIG-DEF! *key* *handlerfn*)` declares a handler for the configuration setting *key*. If *key* has already been configured, *handlerfn* is called immediately; otherwise, it is invoked by `CONFIG!` or `CONFIG-DEFAULT!`.
+Many settings (like `PID`) are read-only, but others can be modified by using `CONFIG!`:
+````console
+#|kno>| (config! 'DIRECTORY "/src/kno/docs")
+#|kno>| (config 'DIRECTORY)
+#|=>| "/src/kno/docs
+````
+This is one way to change your current working directory in KNO (there
+are others). The config system can be used to configure applications
+(including KNO itself) at startup or while operating. Config settings
+can be specified programatically (as above), provided on the command
+line, bundled into *config profiles*, stored in file system
+directories, or inherited from the Unix environment.
 
-For example,
-```
-(CONFIG 'PID)
-7997
-```
+## Setting configs
 
-```
-(CONFIG 'CWD)
-"/home/haase/test"
-```
+Every Kno executable (and scripts which use Kno) can take
+configuration settings on the command line with the form
+`*setting*=*value*`. So if you start `knoc` (the Kno command line
+application) thus:
 
-```
-(CONFIG! 'CWD "/home/haase")
-(CONFIG 'CWD)
-"/home/haase"
-```
+````shell
+% knoc DIRECTORY=/tmp
+````
+`knoc` will start up in the `/tmp` directory. 
+````
 
-```
-(CONFIG! 'CACHELEVEL 2)
-```
+Configuration settings can also come from applications which start up
+Kno processes. For instance, when Apache launches a Kno servlet, the
+Apache configuration can specify configuration settings (or profiles)
+to pass to Kno.
 
-The utility module `VARCONFIG` contains macros and functions to simplify the definition of user-space configuration settings, especially exposing module-scoped variables as configuration settings.
+In some cases, KNO can get config settings from the environment. If
+the config setting `ENVCONFIG` is true, KNO checks the environment
+variable `KNO_*setting*` for an initial value for *setting*. Of
+course, `ENVCONFIG` needs to be set in some other way before this can
+be used!
+
+## Config profiles
+
+Configuration settings can be assembled together into files called
+*profiles*. These files can take two forms currently. A plaintext
+configuration file has a series of lines of the form:
+```
+*setting*=*value*
+```
+which can use semicolon or hash marks as comment characters.
+
+An *expressive* configuration file consist of Lisp expressions of the
+form:
+```
+(*key* *value*)
+```
+which are read without being evaluated, but can make limited use of
+*read macros* for live customization.
+
+A config profile can be loaded with `LOAD-CONFIG`, so:
+````console
+#|kno>|# (load-config "~/example.cfg")
+````
+loads the config file `example.cfg` from the user's home directory.
+
+
+
+
+
+The utility module `VARCONFIG` contains macros and functions to
+simplify the definition of user-space configuration settings,
+especially exposing module-scoped variables as configuration settings.
 
 ## Where CONFIG settings come from
 
-Programs can use `CONFIG!` explicitly to set configuration information. In addition, all FramerD executables take configuration settings on their command line as arguments of the form `*key*=*value*` which are processed on startup and otherwise ignored as script arguments.
+Programs can use `CONFIG!` explicitly to set configuration
+information. In addition, all KNO executables take configuration
+settings on their command line as arguments of the form
+`*key*=*value*` which are processed on startup and otherwise ignored
+as script arguments.
 
-Configuration settings can also come from shell environment variables of the form `FD_*key*`, for example, `FD_CACHELEVEL` or `FD_DOTLOAD` (which controls the automatic loading of home directory configuration files).
+Configuration settings can also come from shell environment variables
+of the form `FD_*key*`, for example, `FD_CACHELEVEL` or `FD_DOTLOAD`
+(which controls the automatic loading of home directory configuration
+files).
 
 Configuration settings can be assembled together into files which can be used as application profiles. Currently, a configuration file has one of two forms. Textual configuration files consist of lines of the form
 ```
