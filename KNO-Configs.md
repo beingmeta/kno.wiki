@@ -1,16 +1,23 @@
-KNO's **config system** provides a unified way to configure and
-customize applications and services at runtime. This also provides a
-way to interrogate or customize KNO irself.
+<!-- <title>Kno Configs</title> -->
+
+KNO's **config system** provides a unified and extensible way to
+configure and customize applications and services at runtime. It also
+provides a way to interrogate or customize KNO itself.
 
 The *config system* is organized around named *settings* which
-describe aspects of KNO's current environment. The value of a setting
-is accessed by the `CONFIG` function:
+describe aspects of KNO's current environment. The names of settings
+are case-insensitive and treat all punctuation characters as
+identical, so `ROOT.DIR`, `root_dir`, and `ROOT:dir` are all the same
+setting. From Scheme, symbols are used for config variables.
+
+The value of a setting is accessed by the `CONFIG` function:
 ````console
 #|kno>| (config 'KNOVERSION)
 #|=>| "5.0.1"
 ````
 
-Other settings describe details of the current machine, operating system, or process, for example:
+Other settings describe details of the current machine, operating
+system, or process, for example:
 ````console
 #|kno>| (config 'DIRECTORY)
 #|=>| "/src/kno/docs/wiki"
@@ -26,7 +33,8 @@ Other settings describe details of the current machine, operating system, or pro
 #|=>| 3713
 ````
 
-Many settings (like `PID`) are read-only, but others can be modified by using `CONFIG!`:
+Many settings (like `PID`) are read-only, but others can be modified
+by using `CONFIG!`:
 ````console
 #|kno>| (config! 'DIRECTORY "/src/kno/docs")
 #|kno>| (config 'DIRECTORY)
@@ -39,12 +47,53 @@ can be specified programatically (as above), provided on the command
 line, bundled into *config profiles*, stored in file system
 directories, or inherited from the Unix environment.
 
-## Setting configs
+## Multiple values for a setting
 
-Every Kno executable (and scripts which use Kno) can take
-configuration settings on the command line with the form
-`*setting*=*value*`. So if you start `knoc` (the Kno command line
-application) thus:
+Config settings may also be distinguished by how they handle multiple
+values. When a setting is configured twice, which one applies. By
+default, config settings are *cumulative* so that all configured
+values are recorded and applied. When there are multiple values,
+`CONFIG` returns a list of the values in the order they were set. (And
+if a list is stored as a config value, `CONFIG` will return a list of
+that single value.
+
+The code that uses or responds to a config setting determines how the
+values are combined or whether, for example, only the first or most
+recent setting applies. Some settings are implemented in a way which
+is *write once*, so that once they are set (or once their setting is
+applied), they cannot be changed. For example, the `USER` config
+setting, which can only be modified by a privileged user, is usually
+write once, since it changes the applications effective userid to
+another non privilged user.
+
+## Default configs
+
+Config settings can be given *default values* which only take effect
+if the setting has not already been configured. These values are
+provided by `CONFIG-DEFAULT!` which is just like `CONFIG!` but defines
+a default value. So we have:
+````console
+#|knoc>| (config-default! 'first-setting 8)
+#|knoc>| (config! 'first-setting 9)
+#|knoc>| (config 'first-setting)
+#|=>|# (8 9)
+#|knoc>| (config! second-setting 11)
+#|knoc>| (config-default! second-setting 13)
+#|knoc>| (config second-setting)
+#|=>|# 11
+
+````
+
+## Specifying CONFIG settings
+
+Programs can use `CONFIG!` and `DEFAULT-CONFIG!` explicitly to set
+configuration information.
+
+## Command line CONFIG settings
+
+Every Kno executable (and scripts which use Kno) takes configuration
+settings on the command line with the form `*setting*=*value*`. So if
+you start `knoc` (the Kno command line application) thus:
 
 ````shell
 % knoc DIRECTORY=/tmp
@@ -56,6 +105,8 @@ Configuration settings can also come from applications which start up
 Kno processes. For instance, when Apache launches a Kno servlet, the
 Apache configuration can specify configuration settings (or profiles)
 to pass to Kno.
+
+## Config settings from the environment
 
 In some cases, KNO can get config settings from the environment. If
 the config setting `ENVCONFIG` is true, KNO checks the environment
@@ -87,53 +138,76 @@ A config profile can be loaded with `LOAD-CONFIG`, so:
 ````
 loads the config file `example.cfg` from the user's home directory.
 
+A corresponding function `LOAD-DEFAULT-CONFIG` does the same, but all
+of the settings in the file are processed as default configs.
 
+## Read macros for configs
 
+To help in writing config files, several special read macros can be
+used within config files. For security reasons, the version of these
+macros used in config files don't provide general access to KNO's
+compute environment. They can't specify a form to eval or a function
+to apply.
 
+`#:env:<var>` or `#:env"var"` evaluates to an environment variable in
+the current process environment. The string form (`#:env"var"`) is
+case-sensitive, so references `#:env"USER"` and `#:env"user"` may
+yield different results. The colon form (`#:env:<var>`) always looks
+for uppercase environment variables, so `#:env:user` will just look
+for the environment variable `USER`.
 
-The utility module `VARCONFIG` contains macros and functions to
-simplify the definition of user-space configuration settings,
-especially exposing module-scoped variables as configuration settings.
+`#:path"*filepath*"` looks up *filepath* relative to the application's
+current directory, though *filepath* can also be an absolute path.
 
-## Where CONFIG settings come from
+`#:source"*filepath*"` looks up *filepath* relative to directory where
+the config file is based.
 
-Programs can use `CONFIG!` explicitly to set configuration
-information. In addition, all KNO executables take configuration
-settings on their command line as arguments of the form
-`*key*=*value*` which are processed on startup and otherwise ignored
-as script arguments.
+`#:config:*setting*"` looks up the config setting *setting*.
 
-Configuration settings can also come from shell environment variables
-of the form `FD_*key*`, for example, `FD_CACHELEVEL` or `FD_DOTLOAD`
-(which controls the automatic loading of home directory configuration
-files).
+`#:now` gets a timestamp object for the current moment. Variant forms
+`#:now:*aspect*` returns *aspect* of the current moment,
+e.g. `#:now:year` returns the current year.
 
-Configuration settings can be assembled together into files which can be used as application profiles. Currently, a configuration file has one of two forms. Textual configuration files consist of lines of the form
-```
-*key*=*value*
-```
-and uses semicolon or hash marks as comment characters. Expressive configuration files consist of Lisp expressions of the form:
-```
-(*key* *value*)
-```
-which are read without being evaluated, but can make limited use of *read macros* for live customization.
+## The `CONFIG` config setting
 
-The configuration setting `CONFIG` adds a config file to the current environment, so that:
+The configuration setting `CONFIG` adds a config file to the current
+environment, so that:
 ```
 (CONFIG! 'CONFIG "file.cfg")
 ```
-loads the config file `file.cfg` if it hasn't already been (or isn't currently being) loaded. This can be used to implement inheritance of configuration files. In this scenario, it's helpful to know that configuration files are processed from top to bottom.
+loads the config file `file.cfg` if it hasn't already been (or isn't
+currently being) loaded. This can be used to implement inheritance of
+configuration files. In this scenario, it's helpful to know that
+configuration files are processed from top to bottom.
 
-Configuration settings can also be specified by files in the file system. The contents of the file `/etc/framerd/config/*key*` (the exact path may differ) are taken as a default value for the configuration setting *key*. When a setting is referenced (by calling `CONFIG`) or implemented (by `CONFIG-DEF!`) this default value may be read unless a non-default value has already been expressed.
+The `CONFIG` config setting signals an error if the requested file
+doesn't exist. The variant `OPTCONFIG` simply ignores the setting if
+the file doesn't exist.
 
-## The .fdconfig file
+## Config directories
 
-When `fdconsole` starts, it reads the config file `.fdconfig` from the user's home directory. This can be overriden by the configuration setting `DOTLOAD` which can be specified either on the command line or in the environment variable `FD_DOTLOAD`.
+Configuration settings can also be specified by files in the file
+system. The *config path* specifies a set of directories where files
+provide default values or particular config settings. The filenames
+have the form `*dir*/*setting*` where setting is normalized for case
+and punctuation. In standard installs, the default config path
+includes `/etc/kno/config/` and `/usr/share/kno/config/`. For `knoc`,
+if `DOTLOAD` is true, the directory `~/.knoconfig/` in the user's home
+directory is added. Other applications or frameworks may add
+additional config paths.
+
+## The .knoconfig file
+
+When `knoc` starts, it reads the config file `.kno.cfg` from the
+user's home directory. This can be overriden by the configuration
+setting `DOTLOAD` which can be specified either on the command line or
+in the environment variable `KNO_DOTLOAD`.
 
 ## Servlet configs
 
-When FramerD servlets are started by the web server (currently only Apache), the Apache file can specify configuration settings using the `FDServletConfig` command implemented by the `mod_fdserv` module. These are then passed to the invocation of `fdservlet` as command line configuration settings.
-
-
-
+When FramerD servlets are started by the web server (currently only
+Apache), the Apache file can specify configuration settings using the
+`KnoConfig` command implemented by the `mod_kno`
+module. These are then passed to the invocation of `knoweb` as
+command line configuration settings.
 

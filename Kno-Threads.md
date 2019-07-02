@@ -1,3 +1,5 @@
+<!-- <title>Threads</title> -->
+
 Kno is designed to support robust performant multi-threaded libraries,
 services, and applications. This support starts with the fine-grained
 locking and lockless GC of the Kno runtime. It extends into Kno's
