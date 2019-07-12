@@ -12,7 +12,10 @@ reserved. (So one can't define `#((` as a read macro either).
 A read macro sequence terminates with the first non-punctuation character
 or on one of the paired start deliimiters `(`, `[`, `"`, or `{`'.
 
-If there isn't a KNO interpretation of the `#` + punct syntax, the reader creates an expression of the form `(|#*punct*| *arg*)` where *arg* is the result of reading the expression immediately after the end of the read macro sequence. If the character at the end is whitespace or a paired end delimiter.
+If there isn't a reserved KNO interpretation of the `#` + punct syntax,
+the reader creates an expression of the form `(|#*punct*| *arg*)` where *arg*
+is the result of reading the expression immediately after the end of the read
+macro sequence. If the character at the end is whitespace or a paired end delimiter.
 
 For example, we can define `#^` for uppercasing strings:
 ````console
@@ -24,7 +27,13 @@ Since the symbol |#^| is just a variable reference, read macros can expand to fu
 
 ## Named read macros
 
-The read macro `#:` is reserved for *named* read macros. It has the form: `#:*name*...` where name can contain any characters except for `:` or a paired delimiter. Like punctuation read macros, named read macros expand into expressions of the form `(#*name* *arg*)` and the object after the name. If the name ends in an opening delimiter or hash mark, the reader is called starting at that character; if the name ends in whitespace or a paired closing delimiter, *arg* defaults to `#default`, without reading an argument. Otherwise, *arg* is read starting just after the name, skipping any terminating colon.
+The read macro `#:` is reserved for *named* read macros. It has the form: `#:*name*...` where
+*name* can contain any characters except for `:` or a paired delimiter (such as open or closed parens).
+Like punctuation read macros, named read macros expand into expressions of the form `(#*name* *arg*)`
+and the object after the name. If the name ends in an opening delimiter or hash mark, the reader
+is called starting at that character; if the name ends in whitespace or a paired closing delimiter,
+*arg* defaults to `#default` (meaning no argument), without reading an argument. Otherwise, *arg*
+is read starting just after the name, skipping any terminating colon.
 
 For example,
 ````console
