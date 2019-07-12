@@ -9,11 +9,19 @@ Kno provides a native representation of the *current request* which
 can be accessed generically. This implementation also has a way of
 logging request specific events for debugging or auditing.
 
-The current request has a collection of *fields* named by symbols. The
-function `(REQ/GET *fieldname*)` gets the value of a particular field
-and returns the empty choice if the field doesn't exist within the
-current request. `(REQ/GET *fieldname* [*default*])` returns *default*
-if the field doesn't exist.
+The function `(REQ/LIVE?)` identifies whether a request is active in
+the current thread. The current request has a collection of *fields*
+named by symbols. Request fields differ from thread variables because
+request contexts may move from thread to thread as the request is
+processed.
+
+The function `(REQ/GET *fieldname*)` gets the value of a particular
+field and returns the empty choice if the field doesn't exist within
+the current request. `(REQ/GET *fieldname* [*default*])` returns
+*default* if the field doesn't exist.
+
+The function `(REQ/VAL *fieldname*)` is just like `REQ/GET` but if the
+value is a string, it attempts to parse it as an *argstring*.
 
 Request fields can be modified by `REQ/STORE!`, `REQ/ADD!`, and
 `REQ/DROP!`, which work like the corresponding table functions.
@@ -40,6 +48,13 @@ form:
 </logentry>
 ````
 
+The current log can be retrieved (as a string) with the function
+`(REQ/GETLOG)` and it may be handy to just get the length of the log
+by calling `(REQ/LOGLEN)`.
 
-
-
+The special form `WITH-REQUEST` executes its body within an active
+request. It has the form:
+````scheme
+(with-request *req*
+  *body*...)
+````
