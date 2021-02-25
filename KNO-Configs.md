@@ -6,10 +6,10 @@ provides a way to interrogate or customize KNO itself.
 
 The *config system* is organized around named *settings* which
 describe aspects of KNO's current environment. The names of settings
-are case-insensitive and treat all punctuation characters as
-identical, so `ROOT.DIR`, `root_dir`, and `ROOT:dir` are all the same
-setting. From Scheme, either symbols or strings can be used to specify config
-settings.
+are case-insensitive, normalize hierarchical punctuation (`/', ':', and '\') to ':',
+and normalize replace whitespace and other punctuation sequences to `_`. So `domain.ROOT.DIR`,
+`domain:root_dir`, and `domain/ROOT-dir` are all the same setting. From Scheme, either symbols
+or strings can be used to specify config settings. Internally, KNO uses normalized uppercase symbols.
 
 The value of a setting is accessed by the `CONFIG` function:
 ````console
