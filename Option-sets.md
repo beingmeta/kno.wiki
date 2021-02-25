@@ -4,7 +4,7 @@ KNO provides a simple and lightweight system for passing sets of
 options to functions. Most of Kno's native functions and modules take
 both positional arguments and option set arguments.
 
-Option sets are either tables (using a slotmap or schemap) or *pairs*
+Option sets are either tables (usually a slotmap or schemap) or a *pair*
 of a table with another option object. Options are usually created by
 adding new named options to an existing options object. This is
 usually done by creating a new table from the named options and then
