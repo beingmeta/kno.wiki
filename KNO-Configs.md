@@ -8,7 +8,8 @@ The *config system* is organized around named *settings* which
 describe aspects of KNO's current environment. The names of settings
 are case-insensitive and treat all punctuation characters as
 identical, so `ROOT.DIR`, `root_dir`, and `ROOT:dir` are all the same
-setting. From Scheme, symbols are used for config variables.
+setting. From Scheme, either symbols or strings can be used to specify config
+settings.
 
 The value of a setting is accessed by the `CONFIG` function:
 ````console
@@ -34,37 +35,44 @@ system, or process, for example:
 ````
 
 Many settings (like `PID`) are read-only, but others can be modified
-by using `CONFIG!`:
+by using `CONFIG!`. For example, the current directory is a config setting,
+so we can change the current working directory thus:
 ````console
 #|kno>| (config! 'DIRECTORY "/src/kno/docs")
 #|kno>| (config 'DIRECTORY)
 #|=>| "/src/kno/docs
+#|kno>| (getcwd)
+#|=>| "/src/kno/docs
 ````
-This is one way to change your current working directory in KNO (there
-are others). The config system can be used to configure applications
+
+The config system can be used to configure applications
 (including KNO itself) at startup or while operating. Config settings
 can be specified programatically (as above), provided on the command
-line, bundled into *config profiles*, stored in file system
-directories, or inherited from the Unix environment.
+line, bundled in local or remote *config files*, stored in file system,
+or inherited from the Unix environment.
 
 ## Multiple values for a setting
 
 Config settings may also be distinguished by how they handle multiple
-values. When a setting is configured twice, which one applies. By
-default, config settings are *cumulative* so that all configured
+values. When a setting is configured more than once, some settings
+(like the module load path) accumulate values while others (like the
+current directory) replace the current value. Some settings can only
+be initialized so that attempts to reset the value signal errors.
+
+By default, config settings are *cumulative* so that all configured
 values are recorded and applied. When there are multiple values,
 `CONFIG` returns a list of the values in the order they were set. (And
 if a list is stored as a config value, `CONFIG` will return a list of
 that single value.
 
-The code that uses or responds to a config setting determines how the
-values are combined or whether, for example, only the first or most
-recent setting applies. Some settings are implemented in a way which
-is *write once*, so that once they are set (or once their setting is
+Specific settings may have associated *handlers* which determines how the
+configured values are interpreted and combined or whether, for example,
+only the first or most recent setting applies. Some settings are implemented
+in a way which is *write once*, so that once they are set (or once their setting is
 applied), they cannot be changed. For example, the `USER` config
-setting, which can only be modified by a privileged user, is usually
-write once, since it changes the applications effective userid to
-another non privilged user.
+setting, which can only be modified if the current user is privileged (e.g.. 'root'),
+is usually write once, since it changes the applications effective userid to
+another unprivileged user.
 
 ## Default configs
 
@@ -103,8 +111,8 @@ you start `knoc` (the Kno command line application) thus:
 
 Configuration settings can also come from applications which start up
 Kno processes. For instance, when Apache launches a Kno servlet, the
-Apache configuration can specify configuration settings (or profiles)
-to pass to Kno.
+Apache configuration can specify configuration settings which are passed to
+the servlet.
 
 ## Config settings from the environment
 
@@ -117,14 +125,14 @@ be used!
 ## Config profiles
 
 Configuration settings can be assembled together into files called
-*profiles*. These files can take two forms currently. A plaintext
-configuration file has a series of lines of the form:
+*profiles* with two formats. A plaintext
+configuration profile has a series of lines of the form:
 ```
 *setting*=*value*
 ```
-which can use semicolon or hash marks as comment characters.
+and use semicolon or hash marks as comment characters.
 
-An *expressive* configuration file consist of Lisp expressions of the
+An LSD (lisp structured data) configuration profile consist of Lisp expressions of the
 form:
 ```
 (*key* *value*)
@@ -136,22 +144,24 @@ A config profile can be loaded with `LOAD-CONFIG`, so:
 ````console
 #|kno>|# (load-config "~/example.cfg")
 ````
-loads the config file `example.cfg` from the user's home directory.
+loads the config profile `example.cfg` from the user's home directory.
 
 A corresponding function `LOAD-DEFAULT-CONFIG` does the same, but all
 of the settings in the file are processed as default configs.
 
+The default KNO environment allows the use of URLs in specifying config files.
+
 ## Read macros for configs
 
-To help in writing config files, several special read macros can be
-used within config files. For security reasons, the version of these
+To help in writing config profiles, several special read macros can be
+used within config profiles. For security reasons, the version of these
 macros used in config files don't provide general access to KNO's
-compute environment. They can't specify a form to eval or a function
+compute environment. They can't specify a form to evaluate or a function
 to apply.
 
 `#:env:<var>` or `#:env"var"` evaluates to an environment variable in
 the current process environment. The string form (`#:env"var"`) is
-case-sensitive, so references `#:env"USER"` and `#:env"user"` may
+case-sensitive, so references `#:env"USER"` and `#:env"user"` usually
 yield different results. The colon form (`#:env:<var>`) always looks
 for uppercase environment variables, so `#:env:user` will just look
 for the environment variable `USER`.
@@ -170,19 +180,19 @@ e.g. `#:now:year` returns the current year.
 
 ## The `CONFIG` config setting
 
-The configuration setting `CONFIG` adds a config file to the current
+The configuration setting `CONFIG` adds a config profile to the current
 environment, so that:
 ```
 (CONFIG! 'CONFIG "file.cfg")
 ```
-loads the config file `file.cfg` if it hasn't already been (or isn't
+loads the config profile `file.cfg` if it hasn't already been (or isn't
 currently being) loaded. This can be used to implement inheritance of
 configuration files. In this scenario, it's helpful to know that
 configuration files are processed from top to bottom.
 
-The `CONFIG` config setting signals an error if the requested file
-doesn't exist. The variant `OPTCONFIG` simply ignores the setting if
-the file doesn't exist.
+The `CONFIG` config setting signals an error if the requested profile
+(file, URL, or other reference) doesn't exist. The variant `OPTCONFIG` simply
+ignores the setting if the referenced profile can't be read.
 
 ## Config directories
 
@@ -192,7 +202,7 @@ provide default values or particular config settings. The filenames
 have the form `*dir*/*setting*` where setting is normalized for case
 and punctuation. In standard installs, the default config path
 includes `/etc/kno/config/` and `/usr/share/kno/config/`. For `knoc`,
-if `DOTLOAD` is true, the directory `~/.knoconfig/` in the user's home
+if `DOTLOAD` is true, the directory `~/.knoconfigs/` in the user's home
 directory is added. Other applications or frameworks may add
 additional config paths.
 
