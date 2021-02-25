@@ -1,8 +1,8 @@
 <!-- <title>Read macros</title> -->
 
-KNO provides a limited kind of syntactic extensibility through the use
+KNO provides limited syntactic extensibility through the use
 of *read macros*. Read macros do very little processing at
-read/parse-time but generate expressions which can be handled by the
+read/parse-time but generate expressions that can be handled by the
 evaluator. All read macros start with the `#` character followed a
 sequence of punctuation characters. Some of these read macros are
 reserved for KNO itself, like `#(` (vectors) or `#"` (packets). In
@@ -10,12 +10,12 @@ this case, any read macro which starts with the reserved form is also
 reserved. (So one can't define `#((` as a read macro either).
 
 A read macro sequence terminates with the first non-punctuation character
-or on one of the paired start deliimiters `(`, `[`, `"`, or `{`'.
+or on one of the paired parser delimiters `(`, `[`, `"`, or `{`'.
 
 If there isn't a reserved KNO interpretation of the `#` + punct syntax,
 the reader creates an expression of the form `(|#*punct*| *arg*)` where *arg*
 is the result of reading the expression immediately after the end of the read
-macro sequence. If the character at the end is whitespace or a paired end delimiter.
+macro sequence.
 
 For example, we can define `#^` for uppercasing strings:
 ````console
