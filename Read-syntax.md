@@ -1,5 +1,8 @@
 <!-- <title>Read syntax</title> -->
 
+This document describes the default read syntax for KNO objects. [[Read macros]]
+describes ways to extend this syntax.
+
 The textual form of KNO objects (and of KNO code) is essentially
 LISP/Scheme syntax with some extensions, including a limited extension
 framework [Read macros]. The objects represented in the standard
