@@ -59,6 +59,30 @@ extension frameork of their own. The formats are:
     that OID. (Providing that an entry for the OID was available in
     the background index*.
 
+## Compound syntax
 
-	 
+Compounds are tagged KNO objects (typically vectors) and have the read syntax
+```
+#%(*tag* *specifiers...*)
+```
+The *tag* is used to locate a parser to generate an object from the *specifiers*. If no
+parser is available, a compound object is created from the *tag* with *specifiers* as positional
+elements.
+
+## Keymaps
+
+KNO provides a read syntax for both schemaps and slotmaps (collectively referred to as *keymaps*).
+A schemap has the read syntax:
+```
+[*slotid1* *value1* *slotid2* *value2* ...]
+```
+while a slotmap has the same syntax prefixed by a hash/sharp sign (`#`):
+```
+#[*slotid1* *value1* *slotid2* *value2* ...]
+```
+
+## Choices
+
+Choices are collections of items enclosed in braces.
+
   
