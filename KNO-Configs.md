@@ -221,3 +221,33 @@ Apache), the Apache file can specify configuration settings using the
 module. These are then passed to the invocation of `knoweb` as
 command line configuration settings.
 
+## Defining new settings
+
+The KNO primitive `CONFIG-DEF!` defines the handler for a config setting. This procedure takes a name and an optional value. If the value is not provided, the procedure gets the value of the setting; if the values is provided it sets or adds the value to the setting.
+
+For example, we could implement a `CWD` config setting (another version of `DIRECTORY` above) as:
+```
+(config-def! 'CWD
+  (lambda (setting (val))
+     (cond ((unbound? val) (getcwd))
+           ((and (string? val) (file-directory? val)) (setcwd val))
+           (else (irritant val |NotADirectory|)))))
+```
+
+## VARCONFIG
+
+The `varconfig` module simplifies the implementation of new config settings. In it's simplest form,
+`(varconfig! *setting* *variable*)` defines the config setting *setting* to read or set the value
+of the variable *variable* in the lexical context `varconfig!` expression. (` varconfig!` is a SCHEME macro).
+
+The full form of `varconfig!` is:
+```
+(varconfig! *setting* *variable* [*parser*] [*combiner*] [*docstring*])
+```
+Where *parser* is called to handle string configs (for instance, from the command line or a plaintext config file),
+and *combiner* is a function of two arguments that is used to combine a new setting with the current value of *variable*.
+If *parser* is #t, the KNO arg parser (a variant on the LISP reader) is used to interpret string values.
+
+The `varconfig` module provides a variety of utility functions to use as both parsers and combiners, e.g. parsers such as `config:number`, `config:boolean`, `config:symbol`, `config:integer`, etc and combiners such as `config:choice`, `config:push`, `config:pushnew`, or `config:replace`.
+
+
